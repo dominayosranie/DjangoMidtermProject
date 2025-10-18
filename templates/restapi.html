@@ -1,0 +1,633 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Cat Facts REST API - Midterm Project</title>
+    <link rel="shortcut icon" type="x-icon" href="{% static 'images/favicon-removebg-preview.png' %}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        body {
+            overflow-x: hidden;
+            background-color: #F2F2F2;
+        }
+        .top-navbar {
+            position: sticky;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(64, 46, 44, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(64, 46, 44, 0.3);
+        }
+        .top-navbar .nav-link {
+            color: #F2F2F2 !important;
+            font-weight: normal;
+            font-size: 1rem;
+            transition: color 0.3s ease;
+        }
+        .top-navbar .nav-link:hover {
+            color: #BFA89B !important;
+        }
+        .top-navbar a:hover {
+            color: #BFA89B !important;
+            text-decoration: none;
+        }
+        .center-wrap {
+            height: calc(100vh - 56px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            max-width: 1200px;
+            width: 100%;
+            height: calc(100vh - 120px);
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+        }
+        .code-block {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 5px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            margin: 10px 0;
+        }
+        .endpoint {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 10px;
+            margin: 10px 0;
+        }
+        .method {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        .get { background: #4caf50; color: white; }
+        .post { background: #ff9800; color: white; }
+        .put { background: #2196f3; color: white; }
+        .delete { background: #f44336; color: white; }
+        .header-container {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .container-wrapper {
+            display: flex;
+            gap: 20px;
+            flex: 1;
+            min-height: 0;
+        }
+        .left-container, .right-container {
+            flex: 1;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+        .facts-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e9ecef;
+        }
+        #factsList {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 10px;
+            min-height: 0;
+        }
+        #factsList::-webkit-scrollbar {
+            width: 8px;
+        }
+        #factsList::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        #factsList::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+        #factsList::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+        .fact-item {
+            background: #D9CAC1;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border: 1px solid #BFA89B;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            position: relative;
+        }
+        .fact-item:hover {
+            background: #BFA89B;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .fact-item.editing {
+            background: #fff3cd;
+            border-color: #ffc107;
+        }
+        .fact-actions {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+            display: flex;
+            gap: 5px;
+        }
+        .fact-item:hover .fact-actions {
+            opacity: 1;
+        }
+        .action-btn {
+            padding: 4px 8px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s ease;
+        }
+        .edit-btn {
+            background: #007bff;
+            color: white;
+        }
+        .edit-btn:hover {
+            background: #0056b3;
+        }
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+        }
+        .delete-btn:hover {
+            background: #c82333;
+        }
+        .edit-form {
+            display: none;
+            margin-top: 10px;
+        }
+        .edit-form.active {
+            display: block;
+        }
+        .edit-textarea {
+            width: 100%;
+            min-height: 60px;
+            padding: 8px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            resize: vertical;
+            font-family: inherit;
+        }
+        .edit-buttons {
+            margin-top: 8px;
+            display: flex;
+            gap: 8px;
+        }
+        .save-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .save-btn:hover {
+            background: #218838;
+        }
+        .cancel-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .cancel-btn:hover {
+            background: #5a6268;
+        }
+        .fact-id {
+            font-weight: bold;
+            color: #495057;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        .fact-text {
+            color: #212529;
+            line-height: 1.5;
+        }
+        .fact-timestamp {
+            color: #6c757d;
+            font-size: 12px;
+            margin-top: 8px;
+        }
+        .button-container {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+        .form-control {
+            margin-bottom: 15px;
+        }
+        #factText {
+            resize: none;
+        }
+    </style>
+</head>
+<body style="padding-top: 0px;">
+<!-- Top Navbar -->
+<nav class="top-navbar" id="topNavbar">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h6 class="mb-0 text-white">
+                    <a href="{% url 'dashboard' %}" class="text-white text-decoration-none">
+                        <i class="fas fa-compass me-2"></i>Dashboard
+                    </a>
+                </h6>
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex justify-content-end">
+                    <a class="nav-link me-3" href="{% url 'catfacts' %}">
+                        <i class="fas fa-cat me-1"></i>Cat Facts
+                    </a>
+                    <a class="nav-link me-3" href="{% url 'restapi' %}">
+                        <i class="fas fa-code me-1"></i>Cat Facts REST API
+                    </a>
+                    <a class="nav-link me-3" href="{% url 'cipher_home' %}">
+                        <i class="fas fa-lock me-1"></i>Cipher
+                    </a>
+                    <a class="nav-link me-3" href="{% url 'jokes' %}">
+                        <i class="fas fa-laugh me-1"></i>Jokes
+                    </a>
+                    <a class="nav-link" href="/logout/">
+                        <i class="fas fa-sign-out-alt me-1"></i>Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="center-wrap">
+    <div class="card">
+        <!-- Header Container -->
+        <div class="header-container">
+            <h1 class="mb-4">🐱 Cat Facts REST API</h1>
+            <a href="/api/catfacts/" target="_blank" class="btn btn-primary btn-lg">
+                <i class="fas fa-external-link-alt"></i> Open Cat Facts REST API
+            </a>
+        </div>
+        
+        <!-- Two Column Containers -->
+        <div class="container-wrapper">
+            <!-- Left Container - Input Form -->
+            <div class="left-container">
+                <h3 class="mb-3">Add New Cat Fact</h3>
+                <form id="catFactForm">
+                    <div class="mb-3">
+                        <textarea class="form-control" id="factText" rows="3" placeholder="Enter a cat fact here..." required></textarea>
+                    </div>
+                    <div class="button-container">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save"></i> Save Fact
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="clearForm()">
+                            <i class="fas fa-trash"></i> Clear Form
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <!-- Right Container - Facts List -->
+            <div class="right-container">
+                <div class="facts-header">
+                    <h3 class="mb-0">Cat Facts List</h3>
+                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="clearAllFacts()">
+                        <i class="fas fa-star"></i> Clear All
+                    </button>
+                </div>
+                <div id="factsList">
+                    <p class="text-muted">No cat facts saved yet. Add one using the form on the left!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const API_BASE_URL = '/api/catfacts/';
+
+    // Form submission handler
+    document.getElementById('catFactForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const factText = document.getElementById('factText').value.trim();
+        
+        if (factText) {
+            saveFactToAPI(factText);
+        }
+    });
+
+    // Save fact to REST API
+    async function saveFactToAPI(factText) {
+        try {
+            const response = await fetch(API_BASE_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({
+                    title: `Cat Fact #${Date.now()}`,
+                    fact_text: factText
+                })
+            });
+
+            if (response.ok) {
+                clearForm();
+                displayFacts();
+                showAlert('Cat fact saved successfully!', 'success');
+            } else {
+                const errorData = await response.json();
+                showAlert(`Error saving fact: ${errorData.detail || 'Unknown error'}`, 'danger');
+            }
+        } catch (error) {
+            showAlert(`Error saving fact: ${error.message}`, 'danger');
+        }
+    }
+
+    // Clear form function
+    function clearForm() {
+        document.getElementById('factText').value = '';
+    }
+
+    // Clear all facts function
+    async function clearAllFacts() {
+        if (confirm('Are you sure you want to clear all cat facts? This action cannot be undone.')) {
+            try {
+                const facts = await fetchFacts();
+                const deletePromises = facts.map(fact => 
+                    fetch(`${API_BASE_URL}${fact.id}/`, {
+                        method: 'DELETE',
+                        headers: {
+                            'X-CSRFToken': getCookie('csrftoken')
+                        }
+                    })
+                );
+                
+                await Promise.all(deletePromises);
+                displayFacts();
+                showAlert('All cat facts have been cleared!', 'success');
+            } catch (error) {
+                showAlert(`Error clearing facts: ${error.message}`, 'danger');
+            }
+        }
+    }
+
+    // Fetch facts from REST API
+    async function fetchFacts() {
+        try {
+            const response = await fetch(API_BASE_URL);
+            if (response.ok) {
+                const facts = await response.json();
+                return facts.results || facts; // Handle paginated or non-paginated responses
+            } else {
+                throw new Error('Failed to fetch facts');
+            }
+        } catch (error) {
+            console.error('Error fetching facts:', error);
+            return [];
+        }
+    }
+
+    // Display facts in the right container
+    async function displayFacts() {
+        const factsList = document.getElementById('factsList');
+        factsList.innerHTML = '<p class="text-muted">Loading facts...</p>';
+        
+        const facts = await fetchFacts();
+        
+        if (facts.length === 0) {
+            factsList.innerHTML = '<p class="text-muted">No cat facts saved yet. Add one using the form on the left!</p>';
+            return;
+        }
+
+        let html = '';
+        facts.forEach(fact => {
+            const createdDate = new Date(fact.created_at).toLocaleString();
+            html += `
+                <div class="fact-item" data-fact-id="${fact.id}">
+                    <div class="fact-actions">
+                        <button class="action-btn edit-btn" onclick="editFact(${fact.id})" title="Edit fact">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="action-btn delete-btn" onclick="deleteFact(${fact.id})" title="Delete fact">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                    <div class="fact-id">ID: ${fact.id}</div>
+                    <div class="fact-text">${fact.fact_text}</div>
+                    <div class="fact-timestamp">Added: ${createdDate}</div>
+                    <div class="edit-form" id="edit-form-${fact.id}">
+                        <textarea class="edit-textarea" id="edit-text-${fact.id}" placeholder="Edit cat fact...">${fact.fact_text}</textarea>
+                        <div class="edit-buttons">
+                            <button class="save-btn" onclick="saveFact(${fact.id})">
+                                <i class="fas fa-save"></i> Save
+                            </button>
+                            <button class="cancel-btn" onclick="cancelEdit(${fact.id})">
+                                <i class="fas fa-times"></i> Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        factsList.innerHTML = html;
+    }
+
+    // Get CSRF token from cookies
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // Show alert messages
+    function showAlert(message, type) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+        alertDiv.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        
+        // Insert alert at the top of the card
+        const card = document.querySelector('.card');
+        card.insertBefore(alertDiv, card.firstChild);
+        
+        // Auto-dismiss after 3 seconds
+        setTimeout(() => {
+            if (alertDiv.parentNode) {
+                alertDiv.remove();
+            }
+        }, 3000);
+    }
+
+    // Edit fact function
+    function editFact(factId) {
+        const factItem = document.querySelector(`[data-fact-id="${factId}"]`);
+        const editForm = document.getElementById(`edit-form-${factId}`);
+        const factText = factItem.querySelector('.fact-text');
+        
+        // Add editing class to highlight the item
+        factItem.classList.add('editing');
+        
+        // Hide the fact text and show the edit form
+        factText.style.display = 'none';
+        editForm.classList.add('active');
+        
+        // Focus on the textarea
+        const textarea = document.getElementById(`edit-text-${factId}`);
+        textarea.focus();
+        textarea.select();
+    }
+
+    // Cancel edit function
+    function cancelEdit(factId) {
+        const factItem = document.querySelector(`[data-fact-id="${factId}"]`);
+        const editForm = document.getElementById(`edit-form-${factId}`);
+        const factText = factItem.querySelector('.fact-text');
+        
+        // Remove editing class
+        factItem.classList.remove('editing');
+        
+        // Show the fact text and hide the edit form
+        factText.style.display = 'block';
+        editForm.classList.remove('active');
+        
+        // Reset the textarea to original value
+        const textarea = document.getElementById(`edit-text-${factId}`);
+        textarea.value = factText.textContent;
+    }
+
+    // Save fact function
+    async function saveFact(factId) {
+        const textarea = document.getElementById(`edit-text-${factId}`);
+        const newText = textarea.value.trim();
+        
+        if (!newText) {
+            showAlert('Fact text cannot be empty!', 'warning');
+            return;
+        }
+        
+        try {
+            const response = await fetch(`${API_BASE_URL}${factId}/`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({
+                    fact_text: newText
+                })
+            });
+
+            if (response.ok) {
+                // Update the fact text in the UI
+                const factItem = document.querySelector(`[data-fact-id="${factId}"]`);
+                const factText = factItem.querySelector('.fact-text');
+                factText.textContent = newText;
+                
+                // Cancel edit mode
+                cancelEdit(factId);
+                
+                showAlert('Fact updated successfully!', 'success');
+            } else {
+                const errorData = await response.json();
+                showAlert(`Error updating fact: ${errorData.detail || 'Unknown error'}`, 'danger');
+            }
+        } catch (error) {
+            showAlert(`Error updating fact: ${error.message}`, 'danger');
+        }
+    }
+
+    // Delete individual fact function
+    async function deleteFact(factId) {
+        if (confirm('Are you sure you want to delete this cat fact? This action cannot be undone.')) {
+            try {
+                const response = await fetch(`${API_BASE_URL}${factId}/`, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRFToken': getCookie('csrftoken')
+                    }
+                });
+
+                if (response.ok) {
+                    // Remove the fact item from the UI
+                    const factItem = document.querySelector(`[data-fact-id="${factId}"]`);
+                    factItem.remove();
+                    
+                    showAlert('Fact deleted successfully!', 'success');
+                    
+                    // Check if there are any facts left
+                    const remainingFacts = document.querySelectorAll('.fact-item');
+                    if (remainingFacts.length === 0) {
+                        document.getElementById('factsList').innerHTML = '<p class="text-muted">No cat facts saved yet. Add one using the form on the left!</p>';
+                    }
+                } else {
+                    showAlert('Error deleting fact. Please try again.', 'danger');
+                }
+            } catch (error) {
+                showAlert(`Error deleting fact: ${error.message}`, 'danger');
+            }
+        }
+    }
+
+    // Initialize the page
+    document.addEventListener('DOMContentLoaded', function() {
+        displayFacts();
+    });
+    
+</script>
+</body>
+</html>

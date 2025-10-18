@@ -1,0 +1,105 @@
+{
+    "users": {
+        "admintesting1": {
+            "password": "$2b$12$AvE0hNWAV15ya/jyDhUDK.i1m/KfmDVU0QZXdXg1yFuVUPs2kidyq",
+            "email": "dominayos.ranie@dnsc.edu.ph",
+            "secret": "HVZ7XMP4AC67N42IOSBVDVCCYKYXNOWL"
+        },
+        "admintesting12": {
+            "password": "$2b$12$TrqIV8s8yKASO/bwue4BjuunloAMFliy7Ud8s4gRa4oonmWT.lS0u",
+            "email": "dominayos.ranie@dnsc.edu.ph",
+            "secret": "GL7HN7IBCZLVKYGLWSUBYFCHHUQ567FR"
+        },
+        "administrator": {
+            "password": "$2b$12$TEM6kUriLVpmAcu.sSBLWu7cmgFe1..myDT9vh/UNpiKs/CeeHD2m",
+            "email": "dominayos.ranie@dnsc.edu.ph",
+            "secret": "EWXV5TGYFWRB47ISWKLSBZI2YXZGV45Y"
+        },
+        "admin1212": {
+            "password": "$2b$12$cJ5qSc8a.Z2KNl/147HiaefWn0QIEllPALczh.ZfoBOpfcTSHJtOC",
+            "email": "dominayos.ranie@dnsc.edu.ph",
+            "secret": "6BWZPLRQBVFFMDUMQ7YR2S5RN64O727G"
+        },
+        "admin12123": {
+            "password": "$2b$12$LjgmEsXpxhI/oxFlkCJ3zORHo/QzfGXnilfRmndZS.EwTFgBkMiei",
+            "email": "dominayos.ranie@dnsc.edu.ph",
+            "secret": "RGRNUFN7NSMRHQYYJF5NTL5BD5JXDWO4"
+        },
+        "admin123123": {
+            "password": "$2b$12$siIAI8M7pcZQeZ1tEVfNyu5RCOtsOVpGdaEqTj1Z19oeew0LQ6u0i",
+            "email": "dominayos.ranie@dnsc.edu.ph",
+            "secret": "YJ6LZU2PN5H3UNQ3CDCSZ63DIAN7VO6P"
+        },
+        "Ranieee": {
+            "password": "$2b$12$y4yBXGAhtESBbNK5Oe2xGOohTex55uWdmO2XJS72mde715T7un4Ce",
+            "email": "dominayos.ranie@dnsc.edu.ph",
+            "secret": "NTSL62SVQKIYDSP6I2NXWDRQSI3776X5"
+        }
+    },
+    "blocked_users": {
+        "admintesting1": false,
+        "admintesting12": false,
+        "administrator": false,
+        "admin1212": false,
+        "admin12123": false,
+        "admin123123": false,
+        "Ranieee": false
+    },
+    "login_attempts": {
+        "admintesting1": 0,
+        "admintesting12": 0,
+        "administrator": 0,
+        "admin1212": 0,
+        "admin12123": 0,
+        "admin123123": 0,
+        "Ranieee": 2
+    },
+    "login_history": [
+        {
+            "username": "Ranie Dominayos",
+            "login_type": "facebook",
+            "login_time": "2025-10-18T09:13:34.686480+00:00",
+            "session_id": null,
+            "fb_id": "122154247022749061"
+        },
+        {
+            "username": "Ranie Dominayos",
+            "login_type": "facebook",
+            "login_time": "2025-10-18T09:13:11.698846+00:00",
+            "session_id": null,
+            "fb_id": "122154247022749061"
+        },
+        {
+            "username": "Ranieee",
+            "login_type": "registered",
+            "login_time": "2025-10-18T07:52:09.392733+00:00",
+            "session_id": "n7e9dlvdt2tz414zeg5i68rnz328i39s"
+        },
+        {
+            "username": "Ranieee",
+            "login_type": "registered",
+            "login_time": "2025-10-18T05:45:59.244680+00:00",
+            "session_id": "5x9wnmsfadizhifkquxma78sej4dev19"
+        },
+        {
+            "username": "Ranieee",
+            "login_type": "registered",
+            "login_time": "2025-10-18T05:40:18.361653+00:00",
+            "session_id": "ljladk8qjkrkopkkk7sb7wvr3tstn710"
+        }
+    ],
+    "page_visits": {
+        "Ranieee": {
+            "catfacts": 1,
+            "restapi": 1,
+            "cipher": 1,
+            "jokes": 1
+        },
+        "fb_122154247022749061": {
+            "catfacts": 3,
+            "restapi": 3,
+            "cipher": 3,
+            "jokes": 2
+        }
+    }
+}

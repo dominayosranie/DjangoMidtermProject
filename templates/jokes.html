@@ -1,0 +1,825 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jokes API with Cipher - Midterm Project</title>
+    <link rel="shortcut icon" type="x-icon" href="{% static 'images/favicon-removebg-preview.png' %}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        body {
+            background-color: #F2F2F2;
+        }
+        .top-navbar {
+            position: sticky;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(64, 46, 44, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(64, 46, 44, 0.3);
+        }
+        .top-navbar .nav-link {
+            color: #F2F2F2 !important;
+            font-weight: normal;
+            font-size: 1rem;
+            transition: color 0.3s ease;
+        }
+        .top-navbar .nav-link:hover {
+            color: #BFA89B !important;
+        }
+        .top-navbar a:hover {
+            color: #BFA89B !important;
+            text-decoration: none;
+        }
+        .jokes-card {
+            transition: transform 0.2s ease-in-out;
+        }
+        .jokes-card:hover {
+            transform: translateY(-2px);
+        }
+        .result-box {
+            background-color: #D9CAC1;
+            border: 1px solid #BFA89B;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+            font-family: 'Courier New', monospace;
+        }
+        .cipher-type-btn {
+            transition: all 0.3s ease;
+        }
+        .cipher-type-btn.active {
+            background-color: #0d6efd;
+            color: white;
+        }
+        .key-input {
+            display: none;
+        }
+        .key-input.show {
+            display: block;
+        }
+        .qr-code-container {
+            background-color: #D9CAC1;
+            border: 1px solid #BFA89B;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        #atbashQRCode, #caesarQRCode, #vigenereQRCode {
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .joke-display {
+            background-color: #D9CAC1;
+            border: 1px solid #BFA89B;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 10px;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+        .jokes-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .joke-item {
+            border-bottom: 1px solid #e9ecef;
+            padding: 15px 20px;
+            background-color: white;
+            transition: background-color 0.2s ease;
+        }
+        .joke-item:hover {
+            background-color: #f8f9fa;
+        }
+        .joke-item:last-child {
+            border-bottom: none;
+        }
+        .joke-content {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .joke-timestamp {
+            font-size: 0.8rem;
+            color: #6c757d;
+            margin-bottom: 8px;
+        }
+        .joke-type {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .joke-type.atbash-type {
+            color: #0dcaf0;
+        }
+        .joke-type.caesar-type {
+            color: #ffc107;
+        }
+        .joke-type.vigenere-type {
+            color: #dc3545;
+        }
+        .joke-text {
+            margin-top: 8px;
+        }
+        .text-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #495057;
+            margin-top: 6px;
+            margin-bottom: 2px;
+        }
+        .text-label:first-child {
+            margin-top: 0;
+        }
+        .text-value {
+            font-size: 1rem;
+            line-height: 1.4;
+            color: #333;
+            word-break: break-word;
+            margin-bottom: 4px;
+            padding: 4px 8px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            border-left: 3px solid #dee2e6;
+        }
+        .joke-meta {
+            font-size: 0.75rem;
+            color: #6c757d;
+            margin-top: 4px;
+        }
+        .no-results {
+            padding: 40px 20px;
+            text-align: center;
+        }
+        #jokeTextInput {
+            resize: none;
+            min-height: 100px;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body class="bg-light" style="padding-top: 0px;">
+    <!-- Top Navbar -->
+    <nav class="top-navbar" id="topNavbar">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                <h6 class="mb-0 text-white">
+                    <a href="{% url 'dashboard' %}" class="text-white text-decoration-none">
+                        <i class="fas fa-compass me-2"></i>Dashboard
+                    </a>
+                </h6>
+                </div>
+                <div class="col-md-6">
+                    <div class="d-flex justify-content-end">
+                        <a class="nav-link me-3" href="{% url 'catfacts' %}">
+                            <i class="fas fa-cat me-1"></i>Cat Facts
+                        </a>
+                        <a class="nav-link me-3" href="{% url 'restapi' %}">
+                            <i class="fas fa-code me-1"></i>Cat Facts REST API
+                        </a>
+                        <a class="nav-link me-3" href="{% url 'cipher_home' %}">
+                            <i class="fas fa-lock me-1"></i>Cipher
+                        </a>
+                        <a class="nav-link me-3" href="{% url 'jokes' %}">
+                            <i class="fas fa-laugh me-1"></i>Jokes
+                        </a>
+                        <a class="nav-link" href="/logout/">
+                            <i class="fas fa-sign-out-alt me-1"></i>Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <!-- Jokes Generator -->
+                <div class="card jokes-card shadow mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-laugh"></i> Jokes Generator</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="message">
+                            <div class="d-grid">
+                                <button id="startBtn" class="btn btn-primary btn-lg" onclick="startJokes()">
+                                    <i class="fas fa-play"></i> Start Getting Jokes
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div id="jokeBox" style="display:none">
+                            <div class="joke-display">
+                                <p id="joke" class="text-center mb-0">Loading 😄 😄 😄</p>
+                            </div>
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-3">
+                                <button class="btn btn-success" onclick="getNewJoke()">
+                                    <i class="fas fa-refresh"></i> Get Another Joke
+                                </button>
+                                <button class="btn btn-danger" onclick="stopJokes()">
+                                    <i class="fas fa-stop"></i> Stop Getting Jokes
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cipher Section -->
+                <div class="card jokes-card shadow mb-4" id="cipherSection">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0"><i class="fas fa-lock"></i> Cipher Choices</h5>
+                    </div>
+                    <div class="card-body">
+                        {% csrf_token %}
+                        <!-- Cipher Selection -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <button type="button" class="btn btn-outline-primary w-100 cipher-type-btn" data-cipher="atbash">
+                                    <i class="fas fa-exchange-alt"></i><br>
+                                    <strong>Atbash</strong><br>
+                                    <small>Reverse alphabet</small>
+                                </button>
+                            </div>
+                            <div class="col-md-4">
+                                <button type="button" class="btn btn-outline-primary w-100 cipher-type-btn" data-cipher="caesar">
+                                    <i class="fas fa-arrows-alt-h"></i><br>
+                                    <strong>Caesar</strong><br>
+                                    <small>Shift by number</small>
+                                </button>
+                            </div>
+                            <div class="col-md-4">
+                                <button type="button" class="btn btn-outline-primary w-100 cipher-type-btn" data-cipher="vigenere">
+                                    <i class="fas fa-key"></i><br>
+                                    <strong>Vigenère</strong><br>
+                                    <small>Keyword cipher</small>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Input Form -->
+                        <div class="mb-3">
+                            <label for="jokeTextInput" class="form-label">Joke to encrypt:</label>
+                            <textarea class="form-control" id="jokeTextInput" rows="4" 
+                                     placeholder="Your joke will appear here..." readonly></textarea>
+                        </div>
+
+                        <!-- Key input for Caesar and Vigenère -->
+                        <div class="mb-3 key-input" id="caesarKey">
+                            <label for="caesarKeyInput" class="form-label">Shift value (number):</label>
+                            <input type="number" class="form-control" id="caesarKeyInput" 
+                                   placeholder="e.g., 3" min="0" max="25">
+                            <div class="form-text">Enter a number between 0-25 for the shift amount.</div>
+                        </div>
+
+                        <div class="mb-3 key-input" id="vigenereKey">
+                            <label for="vigenereKeyInput" class="form-label">Keyword:</label>
+                            <input type="text" class="form-control" id="vigenereKeyInput" 
+                                   placeholder="e.g., SECRET" maxlength="50">
+                            <div class="form-text">Enter a keyword (letters only, case insensitive).</div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <button type="button" class="btn btn-primary" onclick="encryptJoke()">
+                                <i class="fas fa-lock"></i> Encrypt Joke
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results -->
+                <div id="resultsSection" style="display:none">
+                    <!-- Atbash Result -->
+                    <div class="card jokes-card shadow mb-4" id="atbashResult" style="display:none">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="mb-0"><i class="fas fa-check-circle"></i> Atbash Result</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6>Original Joke:</h6>
+                                    <div class="result-box" id="atbashOriginal"></div>
+                                    <div class="mt-2">
+                                        <h6 class="small">QR Code (Original):</h6>
+                                        <div class="qr-code-container">
+                                            <img id="atbashOriginalQRCode" src="" alt="QR Code" class="img-fluid" style="max-width: 120px; display: none;">
+                                            <div id="atbashOriginalQRCodeLoading" class="text-muted small" style="display: none;">
+                                                <i class="fas fa-spinner fa-spin"></i> Generating QR Code...
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6>Encrypted Joke:</h6>
+                                    <div class="result-box" id="atbashEncrypted"></div>
+                                    <div class="mt-2">
+                                        <h6 class="small">QR Code (Encrypted):</h6>
+                                        <div class="qr-code-container">
+                                            <img id="atbashEncryptedQRCode" src="" alt="QR Code" class="img-fluid" style="max-width: 120px; display: none;">
+                                            <div id="atbashEncryptedQRCodeLoading" class="text-muted small" style="display: none;">
+                                                <i class="fas fa-spinner fa-spin"></i> Generating QR Code...
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Caesar Result -->
+                    <div class="card jokes-card shadow mb-4" id="caesarResult" style="display:none">
+                        <div class="card-header bg-warning text-dark">
+                            <h5 class="mb-0"><i class="fas fa-check-circle"></i> Caesar Result</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6>Original Joke:</h6>
+                                    <div class="result-box" id="caesarOriginal"></div>
+                                    <div class="mt-2">
+                                        <h6 class="small">QR Code (Original):</h6>
+                                        <div class="qr-code-container">
+                                            <img id="caesarOriginalQRCode" src="" alt="QR Code" class="img-fluid" style="max-width: 120px; display: none;">
+                                            <div id="caesarOriginalQRCodeLoading" class="text-muted small" style="display: none;">
+                                                <i class="fas fa-spinner fa-spin"></i> Generating QR Code...
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6>Encrypted Joke:</h6>
+                                    <div class="result-box" id="caesarEncrypted"></div>
+                                    <div class="mt-2">
+                                        <h6 class="small">QR Code (Encrypted):</h6>
+                                        <div class="qr-code-container">
+                                            <img id="caesarEncryptedQRCode" src="" alt="QR Code" class="img-fluid" style="max-width: 120px; display: none;">
+                                            <div id="caesarEncryptedQRCodeLoading" class="text-muted small" style="display: none;">
+                                                <i class="fas fa-spinner fa-spin"></i> Generating QR Code...
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Vigenère Result -->
+                    <div class="card jokes-card shadow mb-4" id="vigenereResult" style="display:none">
+                        <div class="card-header bg-danger text-white">
+                            <h5 class="mb-0"><i class="fas fa-check-circle"></i> Vigenère Result</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6>Original Joke:</h6>
+                                    <div class="result-box" id="vigenereOriginal"></div>
+                                    <div class="mt-2">
+                                        <h6 class="small">QR Code (Original):</h6>
+                                        <div class="qr-code-container">
+                                            <img id="vigenereOriginalQRCode" src="" alt="QR Code" class="img-fluid" style="max-width: 120px; display: none;">
+                                            <div id="vigenereOriginalQRCodeLoading" class="text-muted small" style="display: none;">
+                                                <i class="fas fa-spinner fa-spin"></i> Generating QR Code...
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6>Encrypted Joke:</h6>
+                                    <div class="result-box" id="vigenereEncrypted"></div>
+                                    <div class="mt-2">
+                                        <h6 class="small">QR Code (Encrypted):</h6>
+                                        <div class="qr-code-container">
+                                            <img id="vigenereEncryptedQRCode" src="" alt="QR Code" class="img-fluid" style="max-width: 120px; display: none;">
+                                            <div id="vigenereEncryptedQRCodeLoading" class="text-muted small" style="display: none;">
+                                                <i class="fas fa-spinner fa-spin"></i> Generating QR Code...
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Jokes -->
+                <div class="card jokes-card shadow mb-4">
+                    <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-history"></i> Recent Jokes</h5>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="clearAllJokes()">
+                            <i class="fas fa-star"></i> Clear All
+                        </button>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="jokes-list" id="jokesList">
+                            <div class="no-results">
+                                <p class="text-muted text-center py-4">No recent jokes</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentJoke = '';
+        let jokesHistory = JSON.parse('{{ recent_jokes|escapejs }}');
+        console.log('Loaded jokes history from server:', jokesHistory); // Debug log
+
+        // Cipher functions
+        function atbashCipher(text) {
+            let result = [];
+            for (let char of text) {
+                if ('a' <= char && char <= 'z') {
+                    let transformed = String.fromCharCode('a'.charCodeAt(0) + ('z'.charCodeAt(0) - char.charCodeAt(0)));
+                    result.push(transformed);
+                } else if ('A' <= char && char <= 'Z') {
+                    let transformed = String.fromCharCode('A'.charCodeAt(0) + ('Z'.charCodeAt(0) - char.charCodeAt(0)));
+                    result.push(transformed);
+                } else {
+                    result.push(char);
+                }
+            }
+            return result.join('');
+        }
+
+        function caesarCipher(text, shift) {
+            let result = [];
+            for (let char of text) {
+                if ('a' <= char && char <= 'z') {
+                    let transformed = String.fromCharCode(((char.charCodeAt(0) - 'a'.charCodeAt(0) + shift) % 26) + 'a'.charCodeAt(0));
+                    result.push(transformed);
+                } else if ('A' <= char && char <= 'Z') {
+                    let transformed = String.fromCharCode(((char.charCodeAt(0) - 'A'.charCodeAt(0) + shift) % 26) + 'A'.charCodeAt(0));
+                    result.push(transformed);
+                } else {
+                    result.push(char);
+                }
+            }
+            return result.join('');
+        }
+
+        function vigenereCipher(text, key) {
+            let result = [];
+            let keyIndex = 0;
+            for (let char of text) {
+                if ('a' <= char && char <= 'z') {
+                    let shift = key[keyIndex % key.length].toLowerCase().charCodeAt(0) - 'a'.charCodeAt(0);
+                    let transformed = String.fromCharCode(((char.charCodeAt(0) - 'a'.charCodeAt(0) + shift) % 26) + 'a'.charCodeAt(0));
+                    result.push(transformed);
+                    keyIndex++;
+                } else if ('A' <= char && char <= 'Z') {
+                    let shift = key[keyIndex % key.length].toLowerCase().charCodeAt(0) - 'a'.charCodeAt(0);
+                    let transformed = String.fromCharCode(((char.charCodeAt(0) - 'A'.charCodeAt(0) + shift) % 26) + 'A'.charCodeAt(0));
+                    result.push(transformed);
+                    keyIndex++;
+                } else {
+                    result.push(char);
+                }
+            }
+            return result.join('');
+        }
+
+        // Decryption functions
+        function atbashDecrypt(text) {
+            return atbashCipher(text); // Atbash is symmetric
+        }
+
+        function caesarDecrypt(text, shift) {
+            return caesarCipher(text, -shift); // Reverse the shift
+        }
+
+        function vigenereDecrypt(text, key) {
+            let result = [];
+            let keyIndex = 0;
+            for (let char of text) {
+                if ('a' <= char && char <= 'z') {
+                    let shift = key[keyIndex % key.length].toLowerCase().charCodeAt(0) - 'a'.charCodeAt(0);
+                    let transformed = String.fromCharCode(((char.charCodeAt(0) - 'a'.charCodeAt(0) - shift + 26) % 26) + 'a'.charCodeAt(0));
+                    result.push(transformed);
+                    keyIndex++;
+                } else if ('A' <= char && char <= 'Z') {
+                    let shift = key[keyIndex % key.length].toLowerCase().charCodeAt(0) - 'a'.charCodeAt(0);
+                    let transformed = String.fromCharCode(((char.charCodeAt(0) - 'A'.charCodeAt(0) - shift + 26) % 26) + 'A'.charCodeAt(0));
+                    result.push(transformed);
+                    keyIndex++;
+                } else {
+                    result.push(char);
+                }
+            }
+            return result.join('');
+        }
+
+        // QR Code generation function
+        function generateQRCode(imgId, loadingId, text) {
+            const qrCodeImg = document.getElementById(imgId);
+            const loadingDiv = document.getElementById(loadingId);
+            
+            if (text && qrCodeImg) {
+                // Show loading indicator
+                loadingDiv.style.display = 'block';
+                qrCodeImg.style.display = 'none';
+                
+                // Generate QR code using QR Server API
+                const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(text)}`;
+                
+                // Create new image to test if URL is valid
+                const testImg = new Image();
+                testImg.onload = function() {
+                    qrCodeImg.src = qrCodeUrl;
+                    qrCodeImg.style.display = 'block';
+                    loadingDiv.style.display = 'none';
+                };
+                testImg.onerror = function() {
+                    loadingDiv.innerHTML = '<i class="fas fa-exclamation-triangle text-warning"></i> QR Code generation failed';
+                    loadingDiv.style.display = 'block';
+                };
+                testImg.src = qrCodeUrl;
+            }
+        }
+
+        // Joke functions
+        function startJokes() {
+            document.getElementById("startBtn").style.display = "none";
+            document.getElementById("message").style.display = "none";
+            document.getElementById("jokeBox").style.display = "block";
+            getNewJoke();
+        }
+        
+        function stopJokes() {
+            document.getElementById("jokeBox").style.display = "none";
+            document.getElementById("resultsSection").style.display = "none";
+            document.getElementById("message").style.display = "block";
+            document.getElementById("startBtn").style.display = "inline-block";
+        }
+        
+        function getNewJoke() {
+            // Show loading state
+            document.getElementById("joke").innerText = "Loading 😄 😄 😄";
+            
+            // Add a 1 second delay before fetching
+            setTimeout(() => {
+                fetch('https://v2.jokeapi.dev/joke/Any?safe-mode')
+                    .then(response => response.json())
+                    .then(data => {
+                        let jokeText;
+                        if (data.type === "single") {
+                            jokeText = data.joke;
+                        } else {
+                            jokeText = data.setup + " ... " + data.delivery;
+                        }
+                        document.getElementById("joke").innerText = jokeText;
+                        document.getElementById("jokeTextInput").value = jokeText;
+                        currentJoke = jokeText;
+                    })
+                    .catch(() => {
+                        document.getElementById("joke").innerText = 'Unable to fetch a joke right now.';
+                    });
+            }, 1000);
+        }
+
+        function encryptJoke() {
+            const jokeText = document.getElementById("jokeTextInput").value.trim();
+            if (!jokeText) {
+                alert('Please get a joke first!');
+                return;
+            }
+
+            const activeCipher = document.querySelector('.cipher-type-btn.active');
+            if (!activeCipher) {
+                alert('Please select a cipher type first!');
+                return;
+            }
+
+            const cipherType = activeCipher.dataset.cipher;
+            console.log('Selected cipher type:', cipherType); // Debug log
+            let encryptedText = '';
+
+            if (cipherType === 'atbash') {
+                encryptedText = atbashCipher(jokeText);
+                document.getElementById("atbashOriginal").textContent = jokeText;
+                document.getElementById("atbashEncrypted").textContent = encryptedText;
+                document.getElementById("atbashResult").style.display = "block";
+                document.getElementById("caesarResult").style.display = "none";
+                document.getElementById("vigenereResult").style.display = "none";
+                generateQRCode('atbashOriginalQRCode', 'atbashOriginalQRCodeLoading', jokeText);
+                generateQRCode('atbashEncryptedQRCode', 'atbashEncryptedQRCodeLoading', encryptedText);
+            } else if (cipherType === 'caesar') {
+                const shift = parseInt(document.getElementById("caesarKeyInput").value);
+                if (isNaN(shift) || shift < 0 || shift > 25) {
+                    alert('Please enter a valid shift value between 0 and 25.');
+                    return;
+                }
+                encryptedText = caesarCipher(jokeText, shift);
+                document.getElementById("caesarOriginal").textContent = jokeText;
+                document.getElementById("caesarEncrypted").textContent = encryptedText;
+                document.getElementById("caesarResult").style.display = "block";
+                document.getElementById("atbashResult").style.display = "none";
+                document.getElementById("vigenereResult").style.display = "none";
+                generateQRCode('caesarOriginalQRCode', 'caesarOriginalQRCodeLoading', jokeText);
+                generateQRCode('caesarEncryptedQRCode', 'caesarEncryptedQRCodeLoading', encryptedText);
+            } else if (cipherType === 'vigenere') {
+                const key = document.getElementById("vigenereKeyInput").value;
+                if (!key || !/^[a-zA-Z]+$/.test(key)) {
+                    alert('Please enter a valid keyword (letters only).');
+                    return;
+                }
+                encryptedText = vigenereCipher(jokeText, key);
+                document.getElementById("vigenereOriginal").textContent = jokeText;
+                document.getElementById("vigenereEncrypted").textContent = encryptedText;
+                document.getElementById("vigenereResult").style.display = "block";
+                document.getElementById("atbashResult").style.display = "none";
+                document.getElementById("caesarResult").style.display = "none";
+                generateQRCode('vigenereOriginalQRCode', 'vigenereOriginalQRCodeLoading', jokeText);
+                generateQRCode('vigenereEncryptedQRCode', 'vigenereEncryptedQRCodeLoading', encryptedText);
+            }
+
+            // Calculate decrypted text
+            let decryptedText = '';
+            if (cipherType === 'atbash') {
+                decryptedText = atbashDecrypt(encryptedText);
+            } else if (cipherType === 'caesar') {
+                const shift = parseInt(document.getElementById("caesarKeyInput").value);
+                decryptedText = caesarDecrypt(encryptedText, shift);
+            } else if (cipherType === 'vigenere') {
+                const key = document.getElementById("vigenereKeyInput").value;
+                decryptedText = vigenereDecrypt(encryptedText, key);
+            }
+
+            // Send to server to save in session
+            const formData = new FormData();
+            formData.append('joke_text', jokeText);
+            formData.append('cipher_type', cipherType);
+            formData.append('caesar_key', document.getElementById("caesarKeyInput").value);
+            formData.append('vigenere_key', document.getElementById("vigenereKeyInput").value);
+
+            fetch(window.location.href, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('AJAX response:', data); // Debug log
+                if (data.success) {
+                    // Update local history with server data
+                    jokesHistory = data.recent_jokes;
+                    console.log('Updated jokesHistory:', jokesHistory); // Debug log
+                    updateJokesHistory();
+                } else {
+                    console.error('Server error:', data.message);
+                }
+            })
+            .catch(error => {
+                console.error('Error saving to server:', error);
+                // Fallback: add to local history if server fails
+                const historyEntry = {
+                    id: jokesHistory.length + 1,
+                    text: jokeText,
+                    encrypted: encryptedText,
+                    decrypted: decryptedText,
+                    cipher: cipherType,
+                    timestamp: new Date().toLocaleString()
+                };
+
+                if (cipherType === 'caesar') {
+                    historyEntry.shift = parseInt(document.getElementById("caesarKeyInput").value);
+                } else if (cipherType === 'vigenere') {
+                    historyEntry.key = document.getElementById("vigenereKeyInput").value;
+                }
+
+                jokesHistory.unshift(historyEntry);
+                updateJokesHistory();
+            });
+
+            // Show results section
+            document.getElementById("resultsSection").style.display = "block";
+        }
+
+        function updateJokesHistory() {
+            console.log('updateJokesHistory called with:', jokesHistory); // Debug log
+            const jokesList = document.getElementById("jokesList");
+            if (jokesHistory.length === 0) {
+                jokesList.innerHTML = '<div class="no-results"><p class="text-muted text-center py-4">No recent jokes</p></div>';
+                return;
+            }
+
+            let html = '';
+            jokesHistory.slice(0, 10).forEach(joke => {
+                const cipherIcon = joke.cipher === 'atbash' ? 'fas fa-exchange-alt' : 
+                                  joke.cipher === 'caesar' ? 'fas fa-arrows-alt-h' : 
+                                  'fas fa-key';
+                const cipherName = joke.cipher === 'atbash' ? 'Atbash Cipher' : 
+                                  joke.cipher === 'caesar' ? `Caesar Cipher (Shift: ${joke.shift || 'N/A'})` : 
+                                  `Vigenère Cipher (Key: ${joke.key || 'N/A'})`;
+                const cipherTypeClass = `${joke.cipher}-type`;
+                
+                html += `
+                    <div class="joke-item">
+                        <div class="joke-content">
+                            <div class="joke-timestamp">Added: ${joke.timestamp}</div>
+                            <div class="joke-type ${cipherTypeClass}">
+                                <i class="${cipherIcon}"></i> ${cipherName}
+                            </div>
+                            <div class="joke-text">
+                                <div class="text-label">Original:</div>
+                                <div class="text-value">${joke.text}</div>
+                                <div class="text-label">Encrypted:</div>
+                                <div class="text-value">${joke.encrypted}</div>
+                                <div class="text-label">Decrypted:</div>
+                                <div class="text-value">${joke.decrypted}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            jokesList.innerHTML = html;
+        }
+
+        function clearAllJokes() {
+            if (confirm('Are you sure you want to clear all recent jokes?')) {
+                // Send clear request to server
+                const formData = new FormData();
+                formData.append('clear_jokes', 'true');
+
+                fetch(window.location.href, {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        jokesHistory = [];
+                        updateJokesHistory();
+                    } else {
+                        console.error('Server error:', data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error clearing jokes:', error);
+                    // Fallback: clear local history if server fails
+                    jokesHistory = [];
+                    updateJokesHistory();
+                });
+            }
+        }
+
+        // Cipher type selection
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize jokes history display
+            updateJokesHistory();
+            
+            const cipherButtons = document.querySelectorAll('.cipher-type-btn');
+            const keyInputs = document.querySelectorAll('.key-input');
+
+            cipherButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    console.log('Cipher button clicked:', this.dataset.cipher); // Debug log
+                    
+                    // Remove active class from all buttons
+                    cipherButtons.forEach(btn => btn.classList.remove('active'));
+                    
+                    // Add active class to clicked button
+                    this.classList.add('active');
+                    
+                    // Hide all key inputs
+                    keyInputs.forEach(input => input.classList.remove('show'));
+                    
+                    // Show relevant key input
+                    const cipherType = this.dataset.cipher;
+                    if (cipherType === 'caesar') {
+                        document.getElementById('caesarKey').classList.add('show');
+                    } else if (cipherType === 'vigenere') {
+                        document.getElementById('vigenereKey').classList.add('show');
+                    }
+                    
+                    console.log('Active cipher after click:', document.querySelector('.cipher-type-btn.active')); // Debug log
+                });
+            });
+        });
+        
+    </script>
+</body>
+</html>

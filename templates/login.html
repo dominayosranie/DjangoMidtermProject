@@ -1,0 +1,207 @@
+{% load static %}
+{% load socialaccount %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - Midterm Project</title>
+    <link rel="shortcut icon" type="x-icon" href="{% static 'images/favicon-removebg-preview.png' %}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #F2F2F2;
+            overflow: hidden;
+            height: 100vh;
+        }
+        .floating-messages { position: fixed; top: 20px; right: 20px; z-index: 1050; max-width: 400px; width: auto; }
+        .login-card { border-radius: 12px; overflow: hidden; height: 500px; }
+        .login-image {
+            background-image: url("{% static 'images/meow.jpg' %}");
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: cover;
+            height: 500px;
+        }
+        .top-navbar {
+            position: sticky;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(64, 46, 44, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(64, 46, 44, 0.3);
+        }
+        .top-navbar .nav-link {
+            color: #F2F2F2 !important;
+            font-weight: normal;
+            font-size: 1rem;
+            transition: color 0.3s ease;
+        }
+        .top-navbar .nav-link:hover {
+            color: #BFA89B !important;
+        }
+        .top-navbar a:hover {
+            color: #BFA89B !important;
+            text-decoration: none;
+        }
+    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <script>
+        window.bootstrap = {};
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</head>
+<body class="bg-light" style="padding-top: 0px;">
+
+<!-- Top Navbar -->
+<nav class="top-navbar" id="topNavbar">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h6 class="mb-0 text-white">
+                    <a href="{% url 'home' %}" class="text-white text-decoration-none">
+                        <i class="fas fa-compass me-2"></i>IT312 - Midterm Project
+                    </a>
+                </h6>
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex justify-content-end">
+                    <a class="nav-link me-3" href="#" onclick="showAuthMessage()">
+                        <i class="fas fa-cat me-1"></i>Cat Facts
+                    </a>
+                    <a class="nav-link me-3" href="#" onclick="showAuthMessage()">
+                        <i class="fas fa-code me-1"></i>Cat Facts REST API
+                    </a>
+                    <a class="nav-link me-3" href="#" onclick="showAuthMessage()">
+                        <i class="fas fa-lock me-1"></i>Cipher
+                    </a>
+                    <a class="nav-link me-3" href="#" onclick="showAuthMessage()">
+                        <i class="fas fa-laugh me-1"></i>Jokes
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="floating-messages">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-lg" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+</div>
+
+<div class="container-fluid d-flex align-items-center justify-content-center p-0" style="height: 100vh; overflow: hidden;">
+    <div class="card shadow-lg login-card" style="width: 90%; max-width: 800px;">
+        <div class="row g-0">
+            <div class="col-md-6 p-4">
+                <h2 class="text-center mb-4">User Login</h2>
+                
+
+                {% if step == "credentials" %}
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="step" value="credentials">
+
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username</label>
+                        <input id="username" type="text" name="username" class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <div class="input-group">
+                            <input id="password" type="password" name="password" class="form-control" required>
+                            <button type="button" class="btn btn-outline-secondary" id="togglePassword">
+                                <span id="eyeOpen">Show</span>
+                                <span id="eyeClosed" class="d-none">Hide</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="d-grid mb-3">
+                        <button type="submit" class="btn btn-success">Login</button>
+                    </div>
+                </form>
+                {% endif %}
+
+                {% if step == "otp" %}
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="step" value="otp">
+
+                    <div class="mb-3">
+                        <label for="otp" class="form-label">Google Authenticator Code</label>
+                        <input id="otp" type="text" name="otp" class="form-control" maxlength="6" required>
+                    </div>
+
+                    <div class="d-grid mb-3">
+                        <button type="submit" class="btn btn-primary">Verify OTP</button>
+                    </div>
+                </form>
+                {% endif %}
+
+                <div class="text-center my-3">
+                    <span class="text-muted">OR</span>
+                </div>
+
+                <div class="d-grid mb-3">
+                    <a href="{% provider_login_url 'facebook' %}" class="btn btn-primary">
+                        <i class="fab fa-facebook-f"></i> Login with Facebook
+                    </a>
+                </div>
+
+                <p class="text-center mt-3">
+                    Don’t have an account?
+                    <a href="/register/" class="text-decoration-none">Register here</a>
+                </p>
+            </div>
+
+            <div class="col-md-6 d-none d-md-block login-image"></div>
+        </div>
+    </div>
+    
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const pwd = document.getElementById("password");
+    const toggle = document.getElementById("togglePassword");
+    const eyeOpen = document.getElementById("eyeOpen");
+    const eyeClosed = document.getElementById("eyeClosed");
+
+    if (toggle && pwd) {
+        toggle.addEventListener("click", function () {
+            const type = pwd.getAttribute("type") === "password" ? "text" : "password";
+            pwd.setAttribute("type", type);
+            eyeOpen.classList.toggle("d-none");
+            eyeClosed.classList.toggle("d-none");
+        });
+    }
+
+    const alerts = document.querySelectorAll('.alert');
+    alerts.forEach(alert => {
+        setTimeout(() => {
+            if (window.bootstrap && window.bootstrap.Alert) {
+                const bsAlert = new window.bootstrap.Alert(alert);
+                bsAlert.close();
+            }
+        }, 5000);
+    });
+});
+
+function showAuthMessage() {
+    alert('Please create or login to your account to access this feature.');
+}
+</script>
+</body>
+</html>
+
+

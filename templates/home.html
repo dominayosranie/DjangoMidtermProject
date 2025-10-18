@@ -1,0 +1,531 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="shortcut icon" type="x-icon" href="{% static 'images/favicon-removebg-preview.png' %}">
+    <title>Home - Midterm Project</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        body { 
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; 
+            background-color: #F2F2F2;
+            padding-top: 20px;
+        }
+        .hero-section {
+            background: linear-gradient(135deg, #8C7161 0%, #402E2C 100%);
+            color: #F2F2F2;
+            padding: 60px 0;
+            margin-bottom: 40px;
+            border-radius: 15px;
+        }
+        .top-navbar {
+            position: fixed;
+            top: -100px;
+            left: 0;
+            right: 0;
+            background: rgba(64, 46, 44, 0.95);
+            backdrop-filter: blur(10px);
+            transition: top 0.3s ease-in-out;
+            z-index: 1000;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(64, 46, 44, 0.3);
+        }
+        .top-navbar.show {
+            top: 0;
+        }
+        .top-navbar .nav-link {
+            color: #F2F2F2 !important;
+            font-weight: normal;
+            font-size: 1rem;
+            transition: color 0.3s ease;
+        }
+        .top-navbar .nav-link:hover {
+            color: #BFA89B !important;
+        }
+        .explore-features {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 30px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .feature-item {
+            background: rgba(217, 202, 193, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            transition: transform 0.3s ease;
+            border: 1px solid rgba(191, 168, 155, 0.3);
+        }
+        .feature-item:hover {
+            transform: translateY(-5px);
+        }
+        .feature-item i {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+        .feature-item h5 {
+            font-size: 1rem;
+            margin-bottom: 8px;
+        }
+        .feature-item p {
+            font-size: 0.85rem;
+            margin-bottom: 0;
+        }
+        .login-btn {
+            border-radius: 25px;
+            font-weight: 500;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Hero Section -->
+        <div class="hero-section text-center">
+            <h1 class="display-4 mb-3">
+                <i class="fas fa-globe"></i> Welcome to Our Project Website
+            </h1>
+            <p class="lead mb-4">Discover the previous activities with amazing features and explore the Midterm Project website platform</p>
+            
+            <!-- Explore Features Grid -->
+            <div class="explore-features">
+                <div class="feature-item">
+                    <i class="fas fa-lock"></i>
+                    <h5>Cipher Tools</h5>
+                    <p class="small">Learn and practice encryption techniques</p>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-cat"></i>
+                    <h5>Cat Facts API</h5>
+                    <p class="small">Discover interesting facts about cats</p>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-code"></i>
+                    <h5>REST APIs</h5>
+                    <p class="small">Explore our powerful API endpoints</p>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-laugh"></i>
+                    <h5>Jokes API</h5>
+                    <p class="small">Get your daily dose of humor</p>
+                </div>
+            </div>
+            
+            <!-- Login Button -->
+            <div class="mt-4">
+                <a href="{% url 'login' %}" class="btn btn-light px-5 py-3 login-btn">
+                    <i class="fas fa-sign-in-alt me-2"></i>Login to Explore Features
+                </a>
+            </div>
+        </div>
+        
+        <hr>
+
+        <!-- Cipher Information Section -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <h3 class="text-center mb-5">
+                    <i class="fas fa-plug"></i> Cipher Information
+                </h3>
+            </div>
+        </div>
+
+        <!-- Cipher Information Section -->
+        <div class="row g-4" id="cipherSection">
+            <!-- Atbash Cipher Information -->
+            <div class="col-md-4">
+                <div class="card shadow h-100">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-exchange-alt"></i> Atbash Cipher
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">
+                            The <strong>Atbash cipher</strong> is a simple substitution cipher where each letter is replaced with its reverse in the alphabet.
+                        </p>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success"></i> A ↔ Z</li>
+                            <li><i class="fas fa-check text-success"></i> B ↔ Y</li>
+                            <li><i class="fas fa-check text-success"></i> C ↔ X</li>
+                            <li><i class="fas fa-check text-success"></i> ... and so on</li>
+                        </ul>
+                        <div class="mt-3">
+                            <strong>Example:</strong><br>
+                            <code>HELLO</code> → <code>SVOOL</code>
+                        </div>
+                        <div class="mt-3">
+                            <strong>Features:</strong>
+                            <ul class="small">
+                                <li>Symmetric (encrypt = decrypt)</li>
+                                <li>No key required</li>
+                                <li>Easy to use</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Caesar Cipher Information -->
+            <div class="col-md-4">
+                <div class="card shadow h-100">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0">
+                            <i class="fas fa-arrows-alt-h"></i> Caesar Cipher
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">
+                            The <strong>Caesar cipher</strong> shifts each letter by a fixed number of positions in the alphabet.
+                        </p>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success"></i> Shift by 3: A → D</li>
+                            <li><i class="fas fa-check text-success"></i> Shift by 5: B → G</li>
+                            <li><i class="fas fa-check text-success"></i> Shift by 1: Z → A</li>
+                            <li><i class="fas fa-check text-success"></i> Wraps around alphabet</li>
+                        </ul>
+                        <div class="mt-3">
+                            <strong>Example (Shift 3):</strong><br>
+                            <code>HELLO</code> → <code>KHOOR</code>
+                        </div>
+                        <div class="mt-3">
+                            <strong>Features:</strong>
+                            <ul class="small">
+                                <li>Uses numeric key (0-25)</li>
+                                <li>Reversible with opposite shift</li>
+                                <li>Historical cipher</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Vigenère Cipher Information -->
+            <div class="col-md-4">
+                <div class="card shadow h-100">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-key"></i> Vigenère Cipher
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">
+                            The <strong>Vigenère cipher</strong> uses a keyword to determine the shift for each letter position.
+                        </p>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-check text-success"></i> Keyword: "KEY"</li>
+                            <li><i class="fas fa-check text-success"></i> K=10, E=4, Y=24</li>
+                            <li><i class="fas fa-check text-success"></i> Repeats keyword pattern</li>
+                            <li><i class="fas fa-check text-success"></i> More secure than Caesar</li>
+                        </ul>
+                        <div class="mt-3">
+                            <strong>Example (Key "KEY"):</strong><br>
+                            <code>HELLO</code> → <code>RIJVS</code>
+                        </div>
+                        <div class="mt-3">
+                            <strong>Features:</strong>
+                            <ul class="small">
+                                <li>Uses text keyword</li>
+                                <li>Polyalphabetic cipher</li>
+                                <li>More complex encryption</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        
+        <!-- Additional Information Section -->
+        <div class="row mt-5">
+            <div class="col-12">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-info-circle"></i> About Ciphers
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">
+                            Ciphers are methods of transforming information to secure it from unauthorized access. 
+                            They have been used throughout history for military, diplomatic, and personal communication.
+                        </p>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6><i class="fas fa-shield-alt text-primary"></i> Security Levels</h6>
+                                <ul class="small">
+                                    <li><strong>Atbash:</strong> Basic security, educational purposes</li>
+                                    <li><strong>Caesar:</strong> Low security, historical significance</li>
+                                    <li><strong>Vigenère:</strong> Medium security, more complex</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h6><i class="fas fa-history text-primary"></i> Historical Context</h6>
+                                <ul class="small">
+                                    <li>Atbash: Hebrew alphabet cipher</li>
+                                    <li>Caesar: Named after Julius Caesar</li>
+                                    <li>Vigenère: 16th century French diplomat</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- API Information Section -->
+            <div class="row mt-5">
+                <div class="col-12">
+                    <h3 class="text-center mb-2">
+                        <i class="fas fa-plug"></i> API & REST API Information
+                    </h3>
+                </div>
+            </div>
+            
+            <div class="row g-4">
+                <!-- What is API Card -->
+                <div class="col-md-6">
+                    <div class="card shadow h-100">
+                        <div class="card-header bg-success text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-question-circle"></i> What is an API?
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text">
+                                An <strong>Application Programming Interface (API)</strong> is a set of protocols, routines, and tools for building software applications.
+                            </p>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check text-success"></i> Defines how software components interact</li>
+                                <li><i class="fas fa-check text-success"></i> Enables communication between different systems</li>
+                                <li><i class="fas fa-check text-success"></i> Provides a standardized way to access data</li>
+                                <li><i class="fas fa-check text-success"></i> Acts as a bridge between applications</li>
+                            </ul>
+                            <div class="mt-3">
+                                <strong>Real-world Example:</strong><br>
+                                <small class="text-muted">Weather apps use APIs to fetch current weather data from weather services.</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- REST API Card -->
+                <div class="col-md-6">
+                    <div class="card shadow h-100">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-globe"></i> What is REST API?
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text">
+                                <strong>REST (Representational State Transfer)</strong> is an architectural style for designing networked applications.
+                            </p>
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-check text-success"></i> Uses HTTP methods (GET, POST, PUT, DELETE)</li>
+                                <li><i class="fas fa-check text-success"></i> Stateless communication</li>
+                                <li><i class="fas fa-check text-success"></i> JSON/XML data format</li>
+                                <li><i class="fas fa-check text-success"></i> Resource-based URLs</li>
+                            </ul>
+                            <div class="mt-3">
+                                <strong>Example URL:</strong><br>
+                                <code>GET /api/catfacts/</code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+
+            <!-- HTTP Methods Section -->
+            <div class="row g-4 mt-3">
+                <div class="col-12">
+                    <div class="card shadow">
+                        <div class="card-header bg-warning text-dark">
+                            <h5 class="mb-0">
+                                <i class="fas fa-exchange-alt"></i> HTTP Methods in REST APIs
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    <div class="text-center p-3 border rounded bg-light">
+                                        <h6 class="text-success"><i class="fas fa-download"></i> GET</h6>
+                                        <small>Retrieve data</small><br>
+                                        <code class="small">GET /api/catfacts/</code>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="text-center p-3 border rounded bg-light">
+                                        <h6 class="text-primary"><i class="fas fa-plus"></i> POST</h6>
+                                        <small>Create new data</small><br>
+                                        <code class="small">POST /api/catfacts/</code>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="text-center p-3 border rounded bg-light">
+                                        <h6 class="text-warning"><i class="fas fa-edit"></i> PUT</h6>
+                                        <small>Update existing data</small><br>
+                                        <code class="small">PUT /api/catfacts/1/</code>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="text-center p-3 border rounded bg-light">
+                                        <h6 class="text-danger"><i class="fas fa-trash"></i> DELETE</h6>
+                                        <small>Remove data</small><br>
+                                        <code class="small">DELETE /api/catfacts/1/</code>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            
+            <!-- API Examples Section -->
+            <div class="row g-4 mt-3">
+                <div class="col-md-6">
+                    <div class="card shadow h-100">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-code"></i> API Response Example
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <h6>Cat Facts API Response:</h6>
+                            <pre class="bg-light p-3 rounded"><code>{
+    "id": 1,
+    "fact_text": "Cats have a third eyelid called a haw.",
+    "created_at": "2024-01-15T10:30:00Z"
+    }</code></pre>
+                            <h6 class="mt-3">Jokes API Response:</h6>
+                            <pre class="bg-light p-3 rounded"><code>{
+    "id": 1,
+    "setup": "Why don't cats play poker?",
+    "punchline": "Because they're afraid of cheetahs!",
+    "created_at": "2024-01-15T10:30:00Z"
+    }</code></pre>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card shadow h-100">
+                        <div class="card-header bg-secondary text-white">
+                            <h5 class="mb-0">
+                                <i class="fas fa-tools"></i> API Features & Benefits
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <h6><i class="fas fa-rocket text-primary"></i> Key Benefits:</h6>
+                            <ul class="small">
+                                <li><strong>Scalability:</strong> Handle multiple requests efficiently</li>
+                                <li><strong>Integration:</strong> Connect different systems easily</li>
+                                <li><strong>Automation:</strong> Automate data exchange processes</li>
+                                <li><strong>Real-time:</strong> Get live data updates</li>
+                            </ul>
+                            
+                            <h6 class="mt-3"><i class="fas fa-shield-alt text-success"></i> Security Features:</h6>
+                            <ul class="small">
+                                <li>Authentication tokens</li>
+                                <li>Rate limiting</li>
+                                <li>HTTPS encryption</li>
+                                <li>Input validation</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <br>
+    
+    <!-- Top Navbar -->
+    <nav class="top-navbar" id="topNavbar">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                    <h6 class="mb-0 text-white">
+                        <i class="fas fa-compass me-2"></i>IT312 - Midterm Project
+                    </h6>
+                </div>
+                <div class="col-md-6">
+                    <div class="d-flex justify-content-end">
+                        <a class="nav-link me-3" href="#" onclick="showAuthMessage()">
+                            <i class="fas fa-cat me-1"></i>Cat Facts
+                        </a>
+                        <a class="nav-link me-3" href="#" onclick="showAuthMessage()">
+                            <i class="fas fa-code me-1"></i>Cat Facts REST API
+                        </a>
+                        <a class="nav-link me-3" href="#" onclick="showAuthMessage()">
+                            <i class="fas fa-lock me-1"></i>Cipher
+                        </a>
+                        <a class="nav-link me-3" href="#" onclick="showAuthMessage()">
+                            <i class="fas fa-laugh me-1"></i>Jokes
+                        </a>
+                        <a class="nav-link" href="{% url 'login' %}">
+                            <i class="fas fa-sign-in-alt me-1"></i>Login
+                        </a>
+                    </div>
+                </div>
+            </div>
+    </div>
+    </nav>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Show/hide top navbar based on scroll position
+        window.addEventListener('scroll', function() {
+            const navbar = document.getElementById('topNavbar');
+            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            
+            // Find the cipher information section
+            const cipherSection = document.getElementById('cipherSection');
+            
+            if (cipherSection) {
+                const cipherSectionTop = cipherSection.offsetTop;
+                const triggerPoint = cipherSectionTop - 100; // Show navbar 100px before cipher section starts
+                
+                // Show navbar when user scrolls to the cipher information section
+                if (scrollTop >= triggerPoint) {
+                    navbar.classList.add('show');
+                } else {
+                    navbar.classList.remove('show');
+                }
+            }
+        });
+        
+         // Smooth scroll to top when clicking on navbar
+         document.querySelectorAll('.top-navbar .nav-link').forEach(link => {
+             link.addEventListener('click', function(e) {
+                 if (this.getAttribute('href') === '#') {
+                     e.preventDefault();
+                     window.scrollTo({
+                         top: 0,
+                         behavior: 'smooth'
+                     });
+                 }
+             });
+         });
+     </script>
+     
+     <script>
+         function showAuthMessage() {
+             alert('Please create or login to your account to access this feature.');
+         }
+     </script>
+</body>
+</html>
+

@@ -1,0 +1,745 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cipher Tools - Midterm Project</title>
+    <link rel="shortcut icon" type="x-icon" href="{% static 'images/favicon-removebg-preview.png' %}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        body {
+            background-color: #F2F2F2;
+        }
+        .top-navbar {
+            position: sticky;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(64, 46, 44, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(64, 46, 44, 0.3);
+        }
+        .top-navbar .nav-link {
+            color: #F2F2F2 !important;
+            font-weight: normal;
+            font-size: 1rem;
+            transition: color 0.3s ease;
+        }
+        .top-navbar .nav-link:hover {
+            color: #BFA89B !important;
+        }
+        .top-navbar a:hover {
+            color: #BFA89B !important;
+            text-decoration: none;
+        }
+        .cipher-card {
+            transition: transform 0.2s ease-in-out;
+        }
+        .cipher-card:hover {
+            transform: translateY(-2px);
+        }
+        .result-box {
+            background-color: #D9CAC1;
+            border: 1px solid #BFA89B;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+            font-family: 'Courier New', monospace;
+        }
+        .cipher-type-btn {
+            transition: all 0.3s ease;
+        }
+        .cipher-type-btn.active {
+            background-color: #0d6efd;
+            color: white;
+        }
+        .key-input {
+            display: none;
+        }
+        .key-input.show {
+            display: block;
+        }
+        .qr-code-container {
+            background-color: #D9CAC1;
+            border: 1px solid #BFA89B;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        #atbashQRCode {
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .recent-results-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .recent-result-card {
+            border-bottom: 1px solid #e9ecef;
+            padding: 15px 20px;
+            background-color: white;
+            transition: background-color 0.2s ease;
+        }
+        .recent-result-card:hover {
+            background-color: #f8f9fa;
+        }
+        .recent-result-card:last-child {
+            border-bottom: none;
+        }
+        .result-content {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .result-type {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .atbash-type {
+            color: #0dcaf0;
+        }
+        .caesar-type {
+            color: #ffc107;
+        }
+        .vigenere-type {
+            color: #dc3545;
+        }
+        .result-text {
+            margin-top: 8px;
+        }
+        .text-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #495057;
+            margin-top: 6px;
+            margin-bottom: 2px;
+        }
+        .text-label:first-child {
+            margin-top: 0;
+        }
+        .text-value {
+            font-size: 1rem;
+            line-height: 1.4;
+            color: #333;
+            word-break: break-word;
+            margin-bottom: 4px;
+            padding: 4px 8px;
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            border-left: 3px solid #dee2e6;
+        }
+        .result-meta {
+            font-size: 0.8rem;
+            color: #6c757d;
+            margin-bottom: 8px;
+        }
+        .no-results {
+            padding: 40px 20px;
+            text-align: center;
+        }
+        #inputText {
+            resize: none;
+            min-height: 100px;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body class="bg-light" style="padding-top: 0px;">
+    <!-- Top Navbar -->
+    <nav class="top-navbar" id="topNavbar">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6">
+                <h6 class="mb-0 text-white">
+                    <a href="{% url 'dashboard' %}" class="text-white text-decoration-none">
+                        <i class="fas fa-compass me-2"></i>Dashboard
+                    </a>
+                </h6>
+                </div>
+                <div class="col-md-6">
+                    <div class="d-flex justify-content-end">
+                        <a class="nav-link me-3" href="{% url 'catfacts' %}">
+                            <i class="fas fa-cat me-1"></i>Cat Facts
+                        </a>
+                        <a class="nav-link me-3" href="{% url 'restapi' %}">
+                            <i class="fas fa-code me-1"></i>Cat Facts REST API
+                        </a>
+                        <a class="nav-link me-3" href="{% url 'cipher_home' %}">
+                            <i class="fas fa-lock me-1"></i>Cipher
+                        </a>
+                        <a class="nav-link me-3" href="{% url 'jokes' %}">
+                            <i class="fas fa-laugh me-1"></i>Jokes
+                        </a>
+                        <a class="nav-link" href="/logout/">
+                            <i class="fas fa-sign-out-alt me-1"></i>Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <!-- Header -->
+                <div class="text-center mb-5">
+                    <h1 class="display-4 text-primary">
+                        <i class="fas fa-lock"></i> Cipher Tool
+                    </h1>
+                    <p class="lead text-muted">Encrypt and decrypt text using classical ciphers</p>
+                </div>
+
+                <!-- Cipher Selection and Input Form Side by Side -->
+                <div class="row g-4 mb-4">
+                    <!-- Cipher Selection (Left) -->
+                    <div class="col-lg-6">
+                        <div class="card cipher-card shadow h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0"><i class="fas fa-key"></i> Choose Cipher Type</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <button type="button" class="btn btn-outline-primary w-100 cipher-type-btn" data-cipher="atbash">
+                                            <i class="fas fa-exchange-alt"></i><br>
+                                            <strong>Atbash</strong><br>
+                                            <small>Reverse alphabet</small>
+                                        </button>
+                                    </div>
+                                    <div class="col-12">
+                                        <button type="button" class="btn btn-outline-primary w-100 cipher-type-btn" data-cipher="caesar">
+                                            <i class="fas fa-arrows-alt-h"></i><br>
+                                            <strong>Caesar</strong><br>
+                                            <small>Shift by number</small>
+                                        </button>
+                                    </div>
+                                    <div class="col-12">
+                                        <button type="button" class="btn btn-outline-primary w-100 cipher-type-btn" data-cipher="vigenere">
+                                            <i class="fas fa-key"></i><br>
+                                            <strong>Vigenère</strong><br>
+                                            <small>Keyword cipher</small>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Input Form (Right) -->
+                    <div class="col-lg-6">
+                        <div class="card cipher-card shadow h-100">
+                            <div class="card-header bg-success text-white">
+                                <h5 class="mb-0"><i class="fas fa-edit"></i> Input Text</h5>
+                            </div>
+                            <div class="card-body">
+                                <form method="post" id="cipherForm">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="cipher_type" id="cipherType" value="{{ form_data.cipher_type|default:'' }}">
+                                    
+                                    <div class="mb-3">
+                                        <label for="inputText" class="form-label">Text to encrypt/decrypt:</label>
+                                        <textarea class="form-control" id="inputText" name="text" rows="4" 
+                                                 placeholder="Enter your text here..." required>{{ form_data.text|default:'' }}</textarea>
+                                    </div>
+
+                                    <!-- Key input for Caesar and Vigenère -->
+                                    <div class="mb-3 key-input" id="caesarKey">
+                                        <label for="caesarKeyInput" class="form-label">Shift value (number):</label>
+                                        <input type="number" class="form-control" id="caesarKeyInput" name="caesar_key" 
+                                               placeholder="e.g., 3" min="0" max="25" value="{{ form_data.caesar_key|default:'' }}">
+                                        <div class="form-text">Enter a number between 0-25 for the shift amount.</div>
+                                    </div>
+
+                                    <div class="mb-3 key-input" id="vigenereKey">
+                                        <label for="vigenereKeyInput" class="form-label">Keyword:</label>
+                                        <input type="text" class="form-control" id="vigenereKeyInput" name="vigenere_key" 
+                                               placeholder="e.g., SECRET" maxlength="50" value="{{ form_data.vigenere_key|default:'' }}">
+                                        <div class="form-text">Enter a keyword (letters only, case insensitive).</div>
+                                    </div>
+
+                                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-lock"></i> Encrypt/Decrypt
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results -->
+                {% if atbash_result %}
+                <div class="card cipher-card shadow mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="fas fa-check-circle"></i> Atbash Result</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <h6>Original Text:</h6>
+                                <div class="result-box">{{ atbash_result.text }}</div>
+                                <div class="mt-2">
+                                    <h6 class="small">QR Code (Original):</h6>
+                                    <div class="qr-code-container">
+                                        <img id="atbashOriginalQRCode" src="" alt="QR Code" class="img-fluid" style="max-width: 120px; display: none;">
+                                        <div id="atbashOriginalQRCodeLoading" class="text-muted small" style="display: none;">
+                                            <i class="fas fa-spinner fa-spin"></i> Generating QR Code...
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <h6>Encrypted Text:</h6>
+                                <div class="result-box">{{ atbash_result.cipher }}</div>
+                                <div class="mt-2">
+                                    <h6 class="small">QR Code (Encrypted):</h6>
+                                    <div class="qr-code-container">
+                                        <img id="atbashEncryptedQRCode" src="" alt="QR Code" class="img-fluid" style="max-width: 120px; display: none;">
+                                        <div id="atbashEncryptedQRCodeLoading" class="text-muted small" style="display: none;">
+                                            <i class="fas fa-spinner fa-spin"></i> Generating QR Code...
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <h6>Decrypted Text:</h6>
+                                <div class="result-box">{{ atbash_result.plain }}</div>
+                                <div class="mt-2">
+                                    <h6 class="small">QR Code (Decrypted):</h6>
+                                    <div class="qr-code-container">
+                                        <img id="atbashDecryptedQRCode" src="" alt="QR Code" class="img-fluid" style="max-width: 120px; display: none;">
+                                        <div id="atbashDecryptedQRCodeLoading" class="text-muted small" style="display: none;">
+                                            <i class="fas fa-spinner fa-spin"></i> Generating QR Code...
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if caesar_result %}
+                <div class="card cipher-card shadow mb-4">
+                    <div class="card-header bg-warning text-dark">
+                        <h5 class="mb-0"><i class="fas fa-check-circle"></i> Caesar Result (Shift: {{ caesar_result.key }})</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <h6>Original Text:</h6>
+                                <div class="result-box">{{ caesar_result.text }}</div>
+                                <div class="mt-2">
+                                    <h6 class="small">QR Code (Original):</h6>
+                                    <div class="qr-code-container">
+                                        <img id="caesarOriginalQRCode" src="" alt="QR Code" class="img-fluid" style="max-width: 120px; display: none;">
+                                        <div id="caesarOriginalQRCodeLoading" class="text-muted small" style="display: none;">
+                                            <i class="fas fa-spinner fa-spin"></i> Generating QR Code...
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <h6>Encrypted Text:</h6>
+                                <div class="result-box">{{ caesar_result.cipher }}</div>
+                                <div class="mt-2">
+                                    <h6 class="small">QR Code (Encrypted):</h6>
+                                    <div class="qr-code-container">
+                                        <img id="caesarEncryptedQRCode" src="" alt="QR Code" class="img-fluid" style="max-width: 120px; display: none;">
+                                        <div id="caesarEncryptedQRCodeLoading" class="text-muted small" style="display: none;">
+                                            <i class="fas fa-spinner fa-spin"></i> Generating QR Code...
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <h6>Decrypted Text:</h6>
+                                <div class="result-box">{{ caesar_result.plain }}</div>
+                                <div class="mt-2">
+                                    <h6 class="small">QR Code (Decrypted):</h6>
+                                    <div class="qr-code-container">
+                                        <img id="caesarDecryptedQRCode" src="" alt="QR Code" class="img-fluid" style="max-width: 120px; display: none;">
+                                        <div id="caesarDecryptedQRCodeLoading" class="text-muted small" style="display: none;">
+                                            <i class="fas fa-spinner fa-spin"></i> Generating QR Code...
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if vigenere_result %}
+                <div class="card cipher-card shadow mb-4">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0"><i class="fas fa-check-circle"></i> Vigenère Result (Key: {{ vigenere_result.key }})</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <h6>Original Text:</h6>
+                                <div class="result-box">{{ vigenere_result.text }}</div>
+                                <div class="mt-2">
+                                    <h6 class="small">QR Code (Original):</h6>
+                                    <div class="qr-code-container">
+                                        <img id="vigenereOriginalQRCode" src="" alt="QR Code" class="img-fluid" style="max-width: 120px; display: none;">
+                                        <div id="vigenereOriginalQRCodeLoading" class="text-muted small" style="display: none;">
+                                            <i class="fas fa-spinner fa-spin"></i> Generating QR Code...
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <h6>Encrypted Text:</h6>
+                                <div class="result-box">{{ vigenere_result.cipher }}</div>
+                                <div class="mt-2">
+                                    <h6 class="small">QR Code (Encrypted):</h6>
+                                    <div class="qr-code-container">
+                                        <img id="vigenereEncryptedQRCode" src="" alt="QR Code" class="img-fluid" style="max-width: 120px; display: none;">
+                                        <div id="vigenereEncryptedQRCodeLoading" class="text-muted small" style="display: none;">
+                                            <i class="fas fa-spinner fa-spin"></i> Generating QR Code...
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <h6>Decrypted Text:</h6>
+                                <div class="result-box">{{ vigenere_result.plain }}</div>
+                                <div class="mt-2">
+                                    <h6 class="small">QR Code (Decrypted):</h6>
+                                    <div class="qr-code-container">
+                                        <img id="vigenereDecryptedQRCode" src="" alt="QR Code" class="img-fluid" style="max-width: 120px; display: none;">
+                                        <div id="vigenereDecryptedQRCodeLoading" class="text-muted small" style="display: none;">
+                                            <i class="fas fa-spinner fa-spin"></i> Generating QR Code...
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Recent Results -->
+                <div class="row mt-5">
+                    <div class="col-12">
+                        <div class="card cipher-card shadow">
+                            <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0"><i class="fas fa-history"></i> Recent Cipher Results</h5>
+                                <button type="button" class="btn btn-danger btn-sm" onclick="clearAllResults()">
+                                    <i class="fas fa-star"></i> Clear All
+                                </button>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="recent-results-list">
+                                    {% for result in recent_results.atbash %}
+                                    <div class="recent-result-card">
+                                        <div class="result-content">
+                                            <div class="result-meta">Added: {{ result.timestamp }}</div>
+                                            <div class="result-type atbash-type">
+                                                <i class="fas fa-exchange-alt"></i> Atbash Cipher
+                                            </div>
+                                            <div class="result-text">
+                                                <div class="text-label">Original:</div>
+                                                <div class="text-value">{{ result.text }}</div>
+                                                <div class="text-label">Encrypted:</div>
+                                                <div class="text-value">{{ result.cipher }}</div>
+                                                <div class="text-label">Decrypted:</div>
+                                                <div class="text-value">{{ result.plain }}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                    
+                                    {% for result in recent_results.caesar %}
+                                    <div class="recent-result-card">
+                                        <div class="result-content">
+                                            <div class="result-meta">Added: {{ result.timestamp }}</div>
+                                            <div class="result-type caesar-type">
+                                                <i class="fas fa-arrows-alt-h"></i> Caesar Cipher (Shift: {{ result.key }})
+                                            </div>
+                                            <div class="result-text">
+                                                <div class="text-label">Original:</div>
+                                                <div class="text-value">{{ result.text }}</div>
+                                                <div class="text-label">Encrypted:</div>
+                                                <div class="text-value">{{ result.cipher }}</div>
+                                                <div class="text-label">Decrypted:</div>
+                                                <div class="text-value">{{ result.plain }}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                    
+                                    {% for result in recent_results.vigenere %}
+                                    <div class="recent-result-card">
+                                        <div class="result-content">
+                                            <div class="result-meta">Added: {{ result.timestamp }}</div>
+                                            <div class="result-type vigenere-type">
+                                                <i class="fas fa-key"></i> Vigenère Cipher (Key: {{ result.key }})
+                                            </div>
+                                            <div class="result-text">
+                                                <div class="text-label">Original:</div>
+                                                <div class="text-value">{{ result.text }}</div>
+                                                <div class="text-label">Encrypted:</div>
+                                                <div class="text-value">{{ result.cipher }}</div>
+                                                <div class="text-label">Decrypted:</div>
+                                                <div class="text-value">{{ result.plain }}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                    
+                                    {% if not recent_results.atbash and not recent_results.caesar and not recent_results.vigenere %}
+                                    <div class="no-results">
+                                        <p class="text-muted text-center py-4">No recent cipher results</p>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const cipherButtons = document.querySelectorAll('.cipher-type-btn');
+            const cipherTypeInput = document.getElementById('cipherType');
+            const keyInputs = document.querySelectorAll('.key-input');
+
+            // Function to select cipher type and show appropriate inputs
+            function selectCipherType(cipherType) {
+                // Remove active class from all buttons
+                cipherButtons.forEach(btn => btn.classList.remove('active'));
+                
+                // Add active class to selected button
+                const selectedButton = document.querySelector(`[data-cipher="${cipherType}"]`);
+                if (selectedButton) {
+                    selectedButton.classList.add('active');
+                }
+                
+                // Set cipher type
+                cipherTypeInput.value = cipherType;
+                
+                // Hide all key inputs
+                keyInputs.forEach(input => input.classList.remove('show'));
+                
+                // Show relevant key input
+                if (cipherType === 'caesar') {
+                    document.getElementById('caesarKey').classList.add('show');
+                } else if (cipherType === 'vigenere') {
+                    document.getElementById('vigenereKey').classList.add('show');
+                }
+            }
+
+            // Handle cipher type selection
+            cipherButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const cipherType = this.dataset.cipher;
+                    selectCipherType(cipherType);
+                });
+            });
+
+            // Auto-select cipher type if form data exists
+            const savedCipherType = cipherTypeInput.value;
+            if (savedCipherType) {
+                selectCipherType(savedCipherType);
+            }
+
+            // Form validation
+            document.getElementById('cipherForm').addEventListener('submit', function(e) {
+                const cipherType = cipherTypeInput.value;
+                
+                if (!cipherType) {
+                    e.preventDefault();
+                    alert('Please select a cipher type first.');
+                    return;
+                }
+                
+                if (cipherType === 'caesar') {
+                    const key = document.getElementById('caesarKeyInput').value;
+                    if (key === '' || key < 0 || key > 25) {
+                        e.preventDefault();
+                        alert('Please enter a valid shift value between 0 and 25.');
+                        return;
+                    }
+                }
+                
+                if (cipherType === 'vigenere') {
+                    const key = document.getElementById('vigenereKeyInput').value;
+                    if (!key || !/^[a-zA-Z]+$/.test(key)) {
+                        e.preventDefault();
+                        alert('Please enter a valid keyword (letters only).');
+                        return;
+                    }
+                }
+            });
+        });
+
+        // Clear All Results function
+        function clearAllResults() {
+            if (confirm('Are you sure you want to clear all recent cipher results?')) {
+                // Create a form to submit the clear request
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '{% url "cipher_home" %}';
+                
+                // Add CSRF token
+                const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+                const csrfInput = document.createElement('input');
+                csrfInput.type = 'hidden';
+                csrfInput.name = 'csrfmiddlewaretoken';
+                csrfInput.value = csrfToken;
+                form.appendChild(csrfInput);
+                
+                // Add clear action
+                const clearInput = document.createElement('input');
+                clearInput.type = 'hidden';
+                clearInput.name = 'clear_results';
+                clearInput.value = 'true';
+                form.appendChild(clearInput);
+                
+                // Submit form
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+        
+    </script>
+
+    {% if atbash_result %}
+    <script>
+        // Generate QR Code function
+        function generateQRCode(imgId, loadingId, text) {
+            const qrCodeImg = document.getElementById(imgId);
+            const loadingDiv = document.getElementById(loadingId);
+            
+            if (text && qrCodeImg) {
+                // Show loading indicator
+                loadingDiv.style.display = 'block';
+                qrCodeImg.style.display = 'none';
+                
+                // Generate QR code using QR Server API
+                const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(text)}`;
+                
+                // Create new image to test if URL is valid
+                const testImg = new Image();
+                testImg.onload = function() {
+                    qrCodeImg.src = qrCodeUrl;
+                    qrCodeImg.style.display = 'block';
+                    loadingDiv.style.display = 'none';
+                };
+                testImg.onerror = function() {
+                    loadingDiv.innerHTML = '<i class="fas fa-exclamation-triangle text-warning"></i> QR Code generation failed';
+                    loadingDiv.style.display = 'block';
+                };
+                testImg.src = qrCodeUrl;
+            }
+        }
+        
+        // Generate all QR codes when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            generateQRCode('atbashOriginalQRCode', 'atbashOriginalQRCodeLoading', "{{ atbash_result.text|escapejs }}");
+            generateQRCode('atbashEncryptedQRCode', 'atbashEncryptedQRCodeLoading', "{{ atbash_result.cipher|escapejs }}");
+            generateQRCode('atbashDecryptedQRCode', 'atbashDecryptedQRCodeLoading', "{{ atbash_result.plain|escapejs }}");
+        });
+    </script>
+    {% endif %}
+
+    {% if caesar_result %}
+    <script>
+        // Generate QR Code function
+        function generateQRCode(imgId, loadingId, text) {
+            const qrCodeImg = document.getElementById(imgId);
+            const loadingDiv = document.getElementById(loadingId);
+            
+            if (text && qrCodeImg) {
+                // Show loading indicator
+                loadingDiv.style.display = 'block';
+                qrCodeImg.style.display = 'none';
+                
+                // Generate QR code using QR Server API
+                const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(text)}`;
+                
+                // Create new image to test if URL is valid
+                const testImg = new Image();
+                testImg.onload = function() {
+                    qrCodeImg.src = qrCodeUrl;
+                    qrCodeImg.style.display = 'block';
+                    loadingDiv.style.display = 'none';
+                };
+                testImg.onerror = function() {
+                    loadingDiv.innerHTML = '<i class="fas fa-exclamation-triangle text-warning"></i> QR Code generation failed';
+                    loadingDiv.style.display = 'block';
+                };
+                testImg.src = qrCodeUrl;
+            }
+        }
+        
+        // Generate all QR codes when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            generateQRCode('caesarOriginalQRCode', 'caesarOriginalQRCodeLoading', "{{ caesar_result.text|escapejs }}");
+            generateQRCode('caesarEncryptedQRCode', 'caesarEncryptedQRCodeLoading', "{{ caesar_result.cipher|escapejs }}");
+            generateQRCode('caesarDecryptedQRCode', 'caesarDecryptedQRCodeLoading', "{{ caesar_result.plain|escapejs }}");
+        });
+    </script>
+    {% endif %}
+
+    {% if vigenere_result %}
+    <script>
+        // Generate QR Code function
+        function generateQRCode(imgId, loadingId, text) {
+            const qrCodeImg = document.getElementById(imgId);
+            const loadingDiv = document.getElementById(loadingId);
+            
+            if (text && qrCodeImg) {
+                // Show loading indicator
+                loadingDiv.style.display = 'block';
+                qrCodeImg.style.display = 'none';
+                
+                // Generate QR code using QR Server API
+                const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(text)}`;
+                
+                // Create new image to test if URL is valid
+                const testImg = new Image();
+                testImg.onload = function() {
+                    qrCodeImg.src = qrCodeUrl;
+                    qrCodeImg.style.display = 'block';
+                    loadingDiv.style.display = 'none';
+                };
+                testImg.onerror = function() {
+                    loadingDiv.innerHTML = '<i class="fas fa-exclamation-triangle text-warning"></i> QR Code generation failed';
+                    loadingDiv.style.display = 'block';
+                };
+                testImg.src = qrCodeUrl;
+            }
+        }
+        
+        // Generate all QR codes when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            generateQRCode('vigenereOriginalQRCode', 'vigenereOriginalQRCodeLoading', "{{ vigenere_result.text|escapejs }}");
+            generateQRCode('vigenereEncryptedQRCode', 'vigenereEncryptedQRCodeLoading', "{{ vigenere_result.cipher|escapejs }}");
+            generateQRCode('vigenereDecryptedQRCode', 'vigenereDecryptedQRCodeLoading', "{{ vigenere_result.plain|escapejs }}");
+        });
+    </script>
+    {% endif %}
+</body>
+</html>
+

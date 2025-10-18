@@ -1,0 +1,36 @@
+EMAIL SETUP INSTRUCTIONS
+========================
+
+To fix the email sending error, follow these steps:
+
+1. CREATE A .env FILE:
+   Create a file named ".env" in your project root with:
+   
+   EMAIL_ADDRESS=your-actual-email@gmail.com
+   EMAIL_PASSWORD=your-16-character-app-password
+
+2. GET GMAIL APP PASSWORD:
+   a) Go to your Google Account (https://myaccount.google.com/)
+   b) Click "Security" in the left sidebar
+   c) Under "Signing in to Google", click "2-Step Verification"
+   d) Scroll down and click "App passwords"
+   e) Select "Mail" and "Other (Custom name)"
+   f) Enter "Django Cat Facts" as the name
+   g) Copy the 16-character password (like: abcd efgh ijkl mnop)
+
+3. UPDATE YOUR .env FILE:
+   Replace the values in your .env file:
+   EMAIL_ADDRESS=your-actual-email@gmail.com
+   EMAIL_PASSWORD=abcd efgh ijkl mnop
+
+4. RESTART YOUR DJANGO SERVER:
+   python manage.py runserver
+
+5. TEST THE EMAIL FEATURE:
+   Go to /catfacts/ and try sending an email
+
+IMPORTANT NOTES:
+- Use the App Password, NOT your regular Gmail password
+- The App Password is 16 characters with spaces (keep the spaces)
+- Make sure 2-Step Verification is enabled on your Google account
+- The .env file should be in the same folder as manage.py
